@@ -4,6 +4,25 @@ Tất cả thay đổi đáng chú ý của dự án được ghi lại trong t�
 
 Định dạng tuân theo [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy ước phiên bản [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-11-29
+
+### Thêm mới
+
+- Tài liệu tham chiếu [copy-discipline.md](./skills/ux-copy/references/copy-discipline.md): Purpose Gate (mục đích – trùng lặp – phương án ít chữ hơn), ma trận chống trùng lặp "một thông tin – một vị trí", bậc thang zero-copy, quy tắc khi nào giải thích/khi nào im lặng, ngân sách độ dài, ma trận dấu câu, từ cấm EN/VI, thời điểm validate và giữ nguyên input, chọn kênh thông báo theo mức chặn, động từ chuẩn và quy tắc copy trợ năng — hợp nhất từ ~30 nguồn chuẩn công khai (NN/g, Microsoft, Apple, Material, GOV.UK, Atlassian, Carbon, Shopify, plainlanguage.gov, WCAG 2.2, Podmajersky, Yifrah).
+- Script [scripts/validate_i18n.py](./skills/ux-copy/scripts/validate_i18n.py): xác minh JSON hợp lệ, cấu trúc key, kiểu dữ liệu leaf và placeholder (`{{var}}`, `{var}`, ICU plural, `%s`/`%d`) sau khi sửa file i18n; `--locale vi` cảnh báo nhánh plural thừa không cần thiết.
+- Hai kịch bản kiểm thử mới: hộp thoại gỡ thành viên có thể hoàn tác (tối thiểu hóa bộ chuỗi) và kỷ luật helper text (không thêm chữ khi thiếu ràng buộc thật); kèm expectation chống phình chữ và độ sâu báo cáo ngắn cho eval 0–3.
+
+### Thay đổi
+
+- Nguyên tắc cốt lõi nâng từ 5 lên 6 với nguyên tắc mới *Tối thiểu & Có mục đích*; Purpose Gate trở thành bước kiểm tra bắt buộc trước khi thêm bất kỳ chuỗi nào.
+- Draft Mode bổ sung bước *Kiểm kê tối thiểu*: chỉ viết đúng bộ chuỗi được yêu cầu theo bậc thang zero-copy; chuỗi ngoài yêu cầu tách vào mục *Gợi ý mở rộng* tối đa 3 mục thay vì trộn vào bộ copy chính.
+- Công thức thành phần trong bảng tra cứu đánh dấu phần bắt buộc (★) và tùy chọn kèm điều kiện bỏ; bổ sung pattern 404/Ngoại tuyến, hộp thoại phi phá hủy (call and response, nút mặc định an toàn nhất), thời điểm validate, giữ nguyên input và quy tắc chọn kênh thông báo.
+- *Subtract Before Rewriting* áp dụng cho cả viết mới: 5 dấu hiệu thừa trong cleanup trở thành rào chắn khi sinh chuỗi mới.
+- "Liên hệ hỗ trợ" trong thông báo lỗi chuyển thành phương án sau phương án tự phục vụ, không còn là hành động duy nhất được đề xuất.
+- Độ sâu đầu ra mặc định là ngắn: lý do tối đa một câu cho mỗi mục không tự hiểu, sửa cùng loại gộp một dòng, không in checklist tự kiểm hay danh sách các mục giữ nguyên; bản phân tích đầy đủ chỉ xuất khi người dùng yêu cầu.
+- Tiếng Anh bổ sung quy tắc tránh "we" mơ hồ trong lỗi, cặp từ cấm Microsoft và giảm sở hữu; tiếng Việt bổ sung mẫu câu nhóm lỗi cần thay thế và quy tắc "vui lòng"/"xin lỗi".
+- Nâng version lên 2.0.0 trong SKILL.md và toàn bộ manifest phân phối (thay đổi hành vi đầu ra mặc định).
+
 ## [1.2.0] - 2026-11-24
 
 ### Thêm mới
@@ -47,4 +66,5 @@ Tất cả thay đổi đáng chú ý của dự án được ghi lại trong t�
 - Hoàn thiện tài liệu và cấu hình repository: [README.md](./README.md), [LICENSE](./LICENSE) (MIT), `.gitignore` và `.gitattributes`.
 - Đóng gói và phát hành bản `v1.0.0` kèm gói `ux-copy.skill`.
 
+[2.0.0]: https://github.com/dexter826/ux-copy/releases/tag/v2.0.0
 [1.0.0]: https://github.com/dexter826/ux-copy/releases/tag/v1.0.0

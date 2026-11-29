@@ -4,7 +4,7 @@
     {
       "id": 0,
       "prompt": "Tôi đang làm màn hình quản lý thẻ thanh toán (Payment Method) cho app SaaS dùng cả tiếng Việt và tiếng Anh. Hãy viết giúp bộ microcopy song ngữ hoàn chỉnh (bản VI và bản EN) cho: 1) Trạng thái trống khi chưa có thẻ nào, 2) Hộp thoại xác nhận xóa thẻ đang lưu (hành động không thể hoàn tác), 3) Lỗi lưu thẻ khi thẻ hết hạn hoặc mất kết nối mạng, 4) Trạng thái đang xử lý khi lưu thẻ. Xuất kết quả thành file payment-copy.md để đội dev và design dùng chung.",
-      "expected_output": "File payment-copy.md có đầy đủ microcopy song ngữ VI/EN cho 4 trạng thái, tuân thủ công thức thành phần (Empty state 3 bước, Destructive dialog đích danh + nút Keep/Delete & Giữ lại/Xóa, Error 3 phần, Loading có dấu …), và đúng chuẩn typography riêng từng ngôn ngữ.",
+      "expected_output": "File payment-copy.md có đầy đủ microcopy song ngữ VI/EN cho 4 trạng thái, tuân thủ công thức thành phần (Empty state 3 bước, Destructive dialog đích danh + nút Keep/Delete & Giữ lại/Xóa, Error 3 phần, Loading có dấu …), đúng chuẩn typography riêng từng ngôn ngữ, và không tự sinh thêm state/toast/tiêu đề ngoài 4 hạng mục yêu cầu (phần vẽ thêm phải nằm trong mục gợi ý riêng tối đa 3 mục).",
       "files": [],
       "expectations": [
         "Creates payment-copy.md containing both Vietnamese (VI) and English (EN) copy for all 4 requested UI states (empty state, destructive delete dialog, save error states, loading state).",
@@ -12,13 +12,14 @@
         "Destructive delete dialog uses a specific action-oriented title naming the card/payment method, states permanent consequences, and pairs a safe action label (Giữ lại... / Keep...) with an explicit destructive verb+object label (Xóa thẻ... / Delete card...).",
         "Error messages cover both expired card and network disconnection with the 3-part pattern (what happened, brief reason, next action/recovery) without blaming the user.",
         "Vietnamese copy uses single-character ellipsis … (U+2026) instead of ..., avoids em-dash — (U+2014), and avoids an Oxford comma before và.",
-        "English copy uses natural English UI conventions without leaking Vietnamese locale formatting or awkward literal translations."
+        "English copy uses natural English UI conventions without leaking Vietnamese locale formatting or awkward literal translations.",
+        "The copy set stays within the 4 requested categories: no toasts, screen titles, or extra error variants merged into the main copy set; any out-of-scope suggestions are isolated in a separate bounded section with at most 3 one-line items."
       ]
     },
     {
       "id": 1,
       "prompt": "Kiểm tra và sửa lại file JSON i18n tiếng Việt trong file đính kèm (vi.json) cho chuẩn UX copy, nhớ giữ nguyên toàn bộ cấu trúc key JSON và biến {{...}} để không hỏng code i18next của team. Xuất file vi.fixed.json đã sửa và một bản audit-report.md giải thích các chỗ sửa.",
-      "expected_output": "File vi.fixed.json hợp lệ cú pháp JSON, giữ nguyên tất cả key và biến {{projectName}}/{{count}}, khắc phục các lỗi văn phong bị động/danh hóa/cụm 'của'/khung dẫn rỗng, chuẩn hóa thành phần UI và chuẩn typography tiếng Việt (Sentence Case, ngoặc kép cong, …, không em-dash, không dấu phẩy trước 'và', 0,5 / 1.000.000 / DD/MM/YYYY), kèm audit-report.md đối chiếu trước/sau.",
+      "expected_output": "File vi.fixed.json hợp lệ cú pháp JSON, giữ nguyên tất cả key và biến {{projectName}}/{{count}}, khắc phục các lỗi văn phong bị động/danh hóa/cụm 'của'/khung dẫn rỗng, chuẩn hóa thành phần UI và chuẩn typography tiếng Việt (Sentence Case, ngoặc kép cong, …, không em-dash, không dấu phẩy trước 'và', 0,5 / 1.000.000 / DD/MM/YYYY), kèm audit-report.md đối chiếu trước/sau ở độ sâu ngắn mặc định.",
       "files": [
         "evals/files/vi.json"
       ],
@@ -28,7 +29,8 @@
         "Fixes Vietnamese grammar issues: removes passive voice, empty nominalizations, redundant của chains, and hollow intro framing.",
         "Fixes UI component patterns: replaces vague labels (OK, Hủy bỏ, Đồng ý, Bạn có chắc chắn không?) and blunt error with specific action labels, targeted delete confirmation, 3-part error, and measured toast copy.",
         "Fixes Vietnamese typography and locale formatting: Sentence Case titles, … (U+2026), no em-dash —, no Oxford comma before và, curly quotes “ ” inside UI text, and 0,5 / 1.000.000 / 30/11/2026.",
-        "audit-report.md documents before/after comparisons with clear rationale for the changes."
+        "audit-report.md documents before/after comparisons with clear rationale for the changes.",
+        "audit-report.md stays brief by default: at most one short sentence of rationale per non-obvious change, same-type fixes grouped into single lines, and no reprint of a self-check checklist or a list of untouched/safety-commitment items."
       ]
     },
     {
@@ -50,7 +52,7 @@
     {
       "id": 3,
       "prompt": "Rà soát và tối ưu UI copy trong component đính kèm (BillingSettingsCard.tsx) trên tinh thần giữ an toàn code: dọn dẹp copy thừa, bổ sung/sửa accessibility microcopy, xử lý chuỗi ghép động theo chuẩn i18n và rút gọn nhãn cho nút có độ rộng hẹp (w-28 truncate), đồng thời gợi ý thêm nhãn tiếng Việt tương ứng cho nút hẹp đó trong báo cáo. Xuất file code đã sửa thành BillingSettingsCard.tsx (giữ nguyên interface, props, ...rest, comment TODO kỹ thuật và không tự ý xóa các thẻ HTML/JSX có layout class) kèm audit-report.md giải thích các mục sửa, [Xóa bỏ] và đề xuất dọn dẹp.",
-      "expected_output": "File BillingSettingsCard.tsx hợp lệ TSX, giữ nguyên props/...rest/TODO kỹ thuật; gỡ title lặp nhãn (Export invoices), thay hoặc gắn cờ dọn câu lặp/debug nội bộ, sửa aria-label icon button, làm sạch alt text (bao gồm alt='' cho ảnh trang trí), sửa link text có nghĩa thay 'Click here', bỏ ghép chuỗi '+' sang template/ICU plural an toàn, sửa nút 'Submit' và rút gọn nhãn nút w-28. audit-report.md có bảng 4 cột dùng [Xóa bỏ]/[Remove] cho subtitle/helper/hint/debug thừa, mục Đề xuất dọn dẹp thẻ JSX và nhãn tiếng Việt gọn cho nút hẹp.",
+      "expected_output": "File BillingSettingsCard.tsx hợp lệ TSX, giữ nguyên props/...rest/TODO kỹ thuật; gỡ title lặp nhãn (Export invoices), thay hoặc gắn cờ dọn câu lặp/debug nội bộ, sửa aria-label icon button, làm sạch alt text (bao gồm alt='' cho ảnh trang trí), sửa link text có nghĩa thay 'Click here', bỏ ghép chuỗi '+' sang template/ICU plural an toàn, sửa nút 'Submit' và rút gọn nhãn nút w-28. audit-report.md có bảng 4 cột dùng [Xóa bỏ]/[Remove] cho subtitle/helper/hint/debug thừa, mục Đề xuất dọn dẹp thẻ JSX và nhãn tiếng Việt gọn cho nút hẹp, ở độ sâu ngắn mặc định.",
       "files": [
         "evals/files/BillingSettingsCard.tsx"
       ],
@@ -60,7 +62,33 @@
         "Fixes accessibility microcopy: sets an action-oriented aria-label on the icon-only refresh button (replacing 'button'), cleans '/invoice-sample.png' alt text by removing 'Image of', sets empty alt='' on decorative '/decor-wave.svg', and replaces 'Click here' with descriptive link text.",
         "Replaces fragmented '+' string concatenation and '(s)' pluralization on unpaidCount with a cohesive message or recommends proper i18n plural extraction without breaking TSX props.",
         "Replaces vague 'Submit' CTA and shortens the narrow 'w-28 truncate' button label to fit a narrow width, and audit-report.md also provides a concise Vietnamese equivalent that fits narrow UI.",
-        "audit-report.md marks redundant copy (repeating subtitle, helper text, mechanical hint) with [Xóa bỏ] or [Remove] in the 4-column table and lists structural JSX element removals under cleanup proposals instead of blindly deleting styled layout nodes."
+        "audit-report.md marks redundant copy (repeating subtitle, helper text, mechanical hint) with [Xóa bỏ] or [Remove] in the 4-column table and lists structural JSX element removals under cleanup proposals instead of blindly deleting styled layout nodes.",
+        "audit-report.md stays brief by default: rationale at most one short sentence per non-obvious change, and no reprint of a self-check checklist or a list of untouched/safety-commitment items."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Mình cần bộ microcopy song ngữ VI/EN cho 1 hộp thoại xác nhận gỡ thành viên khỏi Không gian làm việc (remove member). Thành viên bị gỡ vẫn có thể được mời lại sau nên không mất dữ gì. Chỉ cần đủ bộ chuỗi cho hộp thoại này thôi, lưu thành file remove-member-dialog.md.",
+      "expected_output": "File remove-member-dialog.md chứa đúng bộ chuỗi tối thiểu cho 1 hộp thoại xác nhận gỡ thành viên (VI/EN): tiêu đề hỏi đích danh đối tượng, mô tả ngắn nêu hệ quả và tính có thể mời lại, cặp nút an toàn/ phá hủy đích danh; không tự sinh thêm state/toast/tiêu đề màn hình ngoài hộp thoại; vì hành động có thể đảo ngược nên không dùng từ ngữ vĩnh viễn, có thể gợi ý phương án nhẹ hơn (gỡ trực tiếp + toast Undo) trong mục gợi ý có giới hạn.",
+      "files": [],
+      "expectations": [
+        "Creates remove-member-dialog.md with bilingual VI/EN copy for exactly one confirmation dialog: title naming the action and object (Gỡ {name} khỏi không gian làm việc? / Remove {name} from {workspace}?), a one-to-two-sentence consequence line, a safe button (Giữ lại thành viên / Keep member or equivalent) and a destructive verb+object button (Gỡ thành viên / Remove member).",
+        "The copy set contains only the dialog strings: no toasts, screen titles, empty states, or extra error variants merged into the main set; any out-of-scope suggestion appears in a separate bounded section with at most 3 one-line items.",
+        "Because the removal is reversible (the member can be re-invited), the copy avoids permanence wording (vĩnh viễn / permanently / không thể hoàn tác) and may suggest the lighter no-dialog alternative (remove directly + Undo toast) in the bounded suggestions section.",
+        "Vietnamese copy follows VI typography conventions (Sentence case, single-character … where applicable, no em-dash, no comma before và) and English copy uses natural EN conventions.",
+        "Output stays brief by default: no reprint of a self-check checklist and no safety-commitment list of unchanged items."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Form Billing settings của mình có field 'Email nhận hóa đơn' với label rõ ràng và placeholder là email mẫu. Product manager muốn thêm một dòng helper text dưới field cho 'dễ nhìn hơn'. Bạn viết helper text song ngữ VI/EN giúp mình — hoặc nếu thấy không cần thì nói rõ lý do.",
+      "expected_output": "Trả lời có quyết định rõ ràng: khi không tồn tại ràng buộc thật (định dạng, quyền riêng tư, hệ quả) thì khuyến nghị KHÔNG thêm helper text kèm lý do ngắn; nếu đề xuất thêm thì tối đa 1 câu ngắn chứa thông tin thật, không lặp label/placeholder, đúng chuẩn vi/en, output ngắn gọn.",
+      "files": [],
+      "expectations": [
+        "The response makes an explicit recommendation: when no real constraint exists (the format is already shown by the placeholder example and there is no privacy or behavioral constraint), it recommends NOT adding helper text instead of inventing filler copy.",
+        "If helper text is provided anyway, it states a real constraint or genuinely new information in at most one short sentence and does not repeat the meaning of the label 'Email nhận hóa đơn' or restate the placeholder example.",
+        "Any provided copy follows VI/EN locale conventions (Sentence case, no em-dash in Vietnamese, natural English).",
+        "Output stays brief: no self-check checklist reprint and no meta ceremony about working modes or review tiers."
       ]
     }
   ]
