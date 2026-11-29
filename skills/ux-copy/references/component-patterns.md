@@ -2,6 +2,8 @@
 
 Tài liệu tham chiếu chi tiết cho skill `ux-copy`, cung cấp công thức thành phần giao diện kèm cặp ví dụ song ngữ Việt – Anh và cách xử lý các tình huống ngoại lệ thường gặp trên sản phẩm phần mềm.
 
+Phân công với hai tài liệu còn lại: quy tắc xuyên màn hình (thêm/bỏ chuỗi, trùng lặp, ngân sách độ dài, từ cấm, chọn kênh thông báo) nằm ở [copy-discipline.md](./copy-discipline.md); ngữ pháp, typography và an toàn mã nguồn theo từng ngôn ngữ nằm ở [locale-and-code-rules.md](./locale-and-code-rules.md).
+
 ---
 
 ## 1. Nút bấm & Lời kêu gọi hành động (Buttons & CTAs)
@@ -24,11 +26,12 @@ Tài liệu tham chiếu chi tiết cho skill `ux-copy`, cung cấp công thức
 
 ## 2. Thông báo lỗi hệ thống (Error Messages)
 
-- **Công thức 3 phần:** `[Điều gì đã xảy ra] + [Lý do ngắn gọn (nếu xác định được)] + [Hướng xử lý tiếp theo]`
+- **Công thức 3 phần:** `[Điều gì đã xảy ra]` + *(Lý do ngắn gọn)* + *(Hướng xử lý tiếp theo)* — phần trong ngoặc là tùy chọn: bỏ lý do khi không xác định được nguyên nhân (đừng bịa); bỏ hướng xử lý nếu bước tiếp theo đã hiển nhiên tại chỗ lỗi.
 - **Lý do:** Thông báo lỗi cộc lốc (*“Lỗi hệ thống”*, *“Something went wrong”*) khiến người dùng kẹt tại chỗ và mất niềm tin; còn phơi nguyên stack trace hoặc mã lỗi nội bộ gây hoang mang.
 - **Quy tắc:**
   - Nêu sự việc khách quan, không đổ lỗi cho người dùng (tránh *“Bạn đã nhập sai…”* hay *“Invalid user action”*).
   - Nếu không xác định được nguyên nhân cụ thể, đừng bịa lý do — nêu thẳng tác động và hành động khôi phục khả thi.
+  - "Liên hệ hỗ trợ" chỉ là phương án **sau** phương án tự phục vụ (thử lại, kiểm tra kết nối, đổi mật khẩu); không bao giờ là hành động duy nhất được đề xuất.
   - Nếu hệ thống cần mã tham chiếu cho bộ phận hỗ trợ (support), đặt gọn mã ở cuối dưới dạng phụ trợ, không thay thế câu giải thích chính.
 
 **Ví dụ chuẩn:**
@@ -41,7 +44,7 @@ Tài liệu tham chiếu chi tiết cho skill `ux-copy`, cung cấp công thức
 
 ## 3. Trạng thái trống (Empty States)
 
-- **Công thức 3 bước:** `[Tiêu đề hiện trạng] + [Mô tả giá trị / mục đích] + [CTA dẫn lối bắt đầu]`
+- **Công thức 3 bước:** `[Tiêu đề hiện trạng]` + *(Mô tả giá trị / mục đích)* + `[CTA dẫn lối bắt đầu]` — mô tả chỉ viết khi có thông tin mới (lý do, lợi ích cụ thể); bỏ khi CTA đã tự giải thích và mô tả chỉ diễn giải lại CTA.
 - **Lý do:** Màn hình trắng trơn hoặc chỉ ghi *“Không có dữ liệu”* / *“No data”* dễ khiến người dùng mới nghĩ tính năng bị lỗi hoặc không biết bắt đầu từ đâu.
 - **Quy tắc:**
   - Phân biệt **trạng thái trống ban đầu** (chưa có dữ liệu → gợi ý tạo mới) với **trạng thái trống do bộ lọc/tìm kiếm** (không khớp kết quả → gợi ý `Xóa bộ lọc` / `Clear filters` hoặc đổi từ khóa).
@@ -81,6 +84,12 @@ Tài liệu tham chiếu chi tiết cho skill `ux-copy`, cung cấp công thức
   - Mô tả: `This action can't be undone. All files and comments in this project will be permanently deleted.`
   - Nút phụ (an toàn): `Keep project` | Nút chính (danger): `Delete project`
 
+### 4.1. Hộp thoại xác nhận phi phá hủy
+
+- **Công thức:** `[Tiêu đề là câu hỏi hoặc câu khẳng định rõ ràng]` + `[Nút trả lời trực tiếp câu hỏi đó]` — tiêu đề và nút là cặp hỏi–đáp (call and response): tiêu đề `Lưu thay đổi trước khi rời trang?` đi cùng `Lưu` / `Không lưu`, không đi cùng `OK` / `Cancel`.
+- Nút mặc định (nhận Enter) là lựa chọn **an toàn nhất**, không phải lựa chọn thường gặp nhất.
+- Hộp thoại chỉ dành cho vấn đề cần chặn quyết định hoặc nghiêm trọng; cảnh báo có thể bỏ qua dùng banner inline hoặc thông báo thụ động (xem mục 10 và quy tắc chọn kênh trong [copy-discipline.md](./copy-discipline.md)).
+
 ---
 
 ## 5. Biểu mẫu & Báo lỗi nhập liệu (Forms & Inline Validation)
@@ -90,6 +99,8 @@ Tài liệu tham chiếu chi tiết cho skill `ux-copy`, cung cấp công thức
 - **Lỗi nhập liệu (Inline Error):**
   - Hiển thị ngay dưới trường bị lỗi.
   - Chỉ rõ điều kiện còn thiếu để hợp lệ thay vì phán xét chung chung.
+  - **Thời điểm validate:** chỉ báo lỗi sau khi người dùng có ý định hoàn tất (rời trường sau khi đã gõ, hoặc khi submit); bắt lỗi khi ô còn trống hoặc mới gõ vài ký tự là "chấm điểm bài thi trước khi học sinh làm bài" (NN/g) — không làm.
+  - **Giữ nguyên input khi báo lỗi:** người dùng sửa tiếp trên dữ liệu của họ, không gõ lại từ đầu (ngoại lệ: mật khẩu).
 
 | Thành phần | Tránh | Chuẩn (`vi` / `en`) |
 | :--- | :--- | :--- |
@@ -120,6 +131,7 @@ Tài liệu tham chiếu chi tiết cho skill `ux-copy`, cung cấp công thức
 
 - **Toast:** Chỉ dùng cho phản hồi ngắn sau thao tác tức thì (`Đã sao chép liên kết` / `Link copied`; toast `Đã lưu vào thùng rác.` kèm nút `Hoàn tác`, tương đương `Moved to trash — Undo`). Không nhét lỗi nghiêm trọng cần người dùng đọc kỹ hoặc điền thông tin vào toast tự tắt sau 3 giây.
 - **Inline Banner:** Dùng cho cảnh báo trạng thái hệ thống hoặc quyền lợi gắn với màn hình hiện tại (`Gói dùng thử còn 3 ngày.` / `Your trial ends in 3 days.`) kèm đúng 1 hành động chính nếu cần.
+- **Chọn kênh theo mức chặn dòng làm việc:** hộp thoại cho quyết định quan trọng hoặc bất khả đảo ngược; inline dưới trường cho lỗi nhập liệu; banner cho trạng thái ảnh hưởng màn hình hiện tại; toast cho xác nhận tức thì kèm một hành động phụ; vấn đề có thể bỏ qua, không cần hành động ngay thì dùng thông báo thụ động — không bật modal.
 
 ---
 
@@ -148,7 +160,7 @@ Nội dung giao diện cần đọc hiểu tốt bằng trình đọc màn hình
 
 ### 11.1. Đánh giá xóa bỏ trước khi viết lại (Subtract Before Rewriting)
 
-Trước khi sửa câu chữ một đoạn microcopy yếu, kiểm tra xem thành phần đó có đang dư thừa không. Có **5 trường hợp nên cắt bỏ** (ghi `[Xóa bỏ]` / `[Remove]` trong bảng Audit):
+Trước khi sửa câu chữ một đoạn microcopy yếu, kiểm tra xem thành phần đó có đang dư thừa không. Có **5 trường hợp nên cắt bỏ** (ghi `[Xóa bỏ]` / `[Remove]` trong bảng Audit). Cùng 5 dấu hiệu này là rào chắn khi **viết mới**: chuỗi mang dấu hiệu dưới đây thì không viết ra ngay từ đầu (Purpose Gate), thay vì viết rồi lại phải cắt:
 
 | Dấu hiệu thừa | Ví dụ dư thừa | Cách xử lý chuẩn |
 | :--- | :--- | :--- |
@@ -169,7 +181,22 @@ Tiếng Việt có dấu và cụm từ ghép thường dài hơn tiếng Anh t�
 
 ---
 
-## 12. Bảng kiểm nhanh Do's & Don'ts
+## 12. Trang 404 & Trạng thái ngoại tuyến (Error Pages & Offline)
+
+- **Công thức:** `[Hiện trạng]` + `[Các việc người dùng có thể làm ngay]`. Trang lỗi không phải chỗ kể chuyện hay đổ lỗi — nêu ngắn hiện tượng rồi đưa lối ra cụ thể.
+- **404:** Hiện trạng kèm 1–3 đường thoát thực tế (về trang chủ, tìm kiếm; liên hệ hỗ trợ đặt dạng phụ). Ví dụ `vi`: `Không tìm thấy trang này. Liên kết có thể đã đổi hoặc bị xóa.` + CTA `Về trang chủ`. Đừng thay câu giải thích bằng câu đố hay trò đùa — sự sáng tạo chỉ chấp nhận cho lỗi rất hiếm gặp.
+- **Ngoại tuyến:** Nêu hiện tượng kèm checklist cụ thể người dùng tự kiểm được (kết nối, wifi, chế độ máy bay). Nếu dữ liệu cũ vẫn xem được, nói rõ bản offline đang hiển thị (`Đang xem dữ liệu đã lưu.` / `You're viewing saved offline data.`).
+- Mã lỗi kỹ thuật (HTTP 404, error code) không làm nội dung chính; đặt dạng phụ nếu cần cho hỗ trợ.
+
+**Ví dụ chuẩn:**
+
+- `vi`: Tiêu đề `Không tìm thấy trang` · Mô tả `Liên kết có thể đã bị đổi hoặc xóa.` · CTA chính `Về trang chủ` | CTA phụ `Tìm kiếm`
+- `en`: Title `Page not found` · Body `This link may be broken or the page has moved.` · CTA `Go to homepage` | Secondary `Search`
+- `en` (offline): `You're offline. Check your network settings and try again.` + CTA `Try again`
+
+---
+
+## 13. Bảng kiểm nhanh Do's & Don'ts
 
 | Nên làm (Do) | Không nên làm (Don't) |
 | :--- | :--- |

@@ -1,6 +1,6 @@
 # Quy chuẩn ngôn ngữ, Typography & An toàn mã nguồn
 
-Tài liệu quy định chi tiết cách xử lý ngữ pháp, dấu câu, định dạng locale riêng cho **tiếng Việt (`vi`)** và **tiếng Anh (`en`)**, cùng nguyên tắc an toàn khi chỉnh sửa trực tiếp trên mã nguồn UI và tệp i18n.
+Tài liệu quy định chi tiết cách xử lý ngữ pháp, dấu câu, định dạng locale riêng cho **tiếng Việt (`vi`)** và **tiếng Anh (`en`)**, cùng nguyên tắc an toàn khi chỉnh sửa trực tiếp trên mã nguồn UI và tệp i18n. Các quy tắc xuyên màn hình (thêm/bỏ chuỗi, trùng lặp, ngân sách độ dài, từ cấm, chọn kênh thông báo) nằm ở [copy-discipline.md](./copy-discipline.md).
 
 ---
 
@@ -22,6 +22,7 @@ Mục tiêu là viết tiếng Việt tự nhiên, gãy gọn như người bả
    - Chuẩn: *Chọn tệp muốn tải lên*.
 5. **Xóa sạch khung dẫn sáo rỗng:** Bỏ hoàn toàn các cụm mở đầu thừa như *“Điều quan trọng cần lưu ý là…”*, *“Cần nhấn mạnh rằng…”*, *“Hệ thống xin thông báo rằng…”*. Đi thẳng vào thông tin chính.
 6. **Xưng hô nhất quán:** Chọn một kiểu xưng hô phù hợp sắc thái sản phẩm (thường lược bỏ đại từ ngôi hai khi câu mệnh lệnh/gợi ý đã tự nhiên, hoặc dùng *bạn* nhất quán khi cần sự đồng cảm/hướng dẫn; tránh lẫn lộn lúc *bạn*, lúc *quý khách*, lúc *người dùng* trong cùng màn hình).
+7. **Từ nhóm lỗi và lời lịch sự thừa:** Thay `Lỗi hệ thống!`, `Thao tác thất bại` bằng mô tả hiện tượng + hướng xử lý (`Không lưu được tệp lúc này. Thử lại hoặc liên hệ hỗ trợ.`); thay `Dữ liệu không hợp lệ` bằng điều kiện còn thiếu; mặc định bỏ `vui lòng` — chỉ giữ khi người dùng thật sự bất tiện hoặc hệ thống gây phiền toái; `xin lỗi` chỉ khi có thiệt hại thật (mất dữ liệu, mất quyền truy cập), không dùng cho thời gian chờ thường nhật.
 
 ---
 
@@ -57,6 +58,9 @@ Không áp ngược quy tắc ngữ pháp hay định dạng số/ngày tiếng 
 4. **Định dạng ngày, giờ, số (`en`):**
    - Phân cách phần nghìn dùng dấu phẩy (`1,000,000`), thập phân dùng dấu chấm (`0.5`).
    - Ngày tháng & giờ: Theo locale sản phẩm (`MMM D, YYYY` như `Nov 11, 2026`, hoặc `YYYY-MM-DD`, giờ `h:mm a` hoặc `HH:mm` nhất quán toàn app).
+5. **Tránh "we" mơ hồ trong thông báo lỗi:** `We're having trouble loading this content` không nói rõ ai gặp rắc rối và ai chịu trách nhiệm; nêu hiện tượng trực tiếp (`Couldn't load content.`). Dùng "we" chỉ khi chủ thể rõ ràng và cần nhận trách nhiệm; không trộn "you"/"we" thiếu chủ đích trong cùng câu.
+6. **Từ cấm nhóm lỗi và giảm sở hữu:** error/failure → problem hoặc mô tả hiện tượng; failed to → unable to/couldn't; illegal/invalid/bad → incorrect; abort/kill/terminate → stop; catastrophic/fatal → serious (Microsoft). Khi nhãn đứng một mình vẫn rõ nghĩa thì bỏ sở hữu: `Favorites`, không `Your Favorites`.
+7. **Contraction theo ngữ cảnh:** Sản phẩm thông thường dùng contraction tự nhiên theo mục 1; nội dung công cộng nhắm trình độ đọc thấp (chính phủ, y tế, pháp lý) ưu tiên dạng đầy đủ (`cannot` thay `can't`) theo GOV.UK — nếu sản phẩm đã định nghĩa brand voice thì theo đó.
 
 ---
 
