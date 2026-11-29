@@ -9,7 +9,7 @@
 <p align="center">
   <a href="skills/ux-copy/SKILL.md"><img src="https://img.shields.io/badge/standard-AgentSkill-00cc5c?style=flat-square&labelColor=0a0a0a" alt="standard: AgentSkill" /></a>
   <a href="skills/ux-copy/references/locale-and-code-rules.md"><img src="https://img.shields.io/badge/languages-VI%20%7C%20EN-00cc5c?style=flat-square&labelColor=0a0a0a" alt="languages: VI | EN" /></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0-00cc5c?style=flat-square&labelColor=0a0a0a" alt="version: 1.2.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.0.0-00cc5c?style=flat-square&labelColor=0a0a0a" alt="version: 2.0.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-00cc5c?style=flat-square&labelColor=0a0a0a" alt="license: MIT" /></a>
 </p>
 
@@ -20,13 +20,15 @@ https://github.com/user-attachments/assets/c1a917e3-4d5f-4976-b0be-fdb43f229162
 
 ## Tính năng chính
 
-- Viết mới bộ microcopy từ đầu theo 4 ngữ cảnh giọng điệu (Success, Error, Warning, Informative) và các mẫu thành phần UI (CTA, thông báo lỗi, trạng thái trống, hộp thoại xác nhận, biểu mẫu, tooltip, tiến trình, onboarding).
+- Viết mới bộ microcopy từ đầu theo 4 ngữ cảnh giọng điệu (Success, Error, Warning, Informative) và các mẫu thành phần UI (CTA, thông báo lỗi, trạng thái trống, hộp thoại xác nhận, biểu mẫu, tooltip, tiến trình, onboarding, 404/offline).
+- Kiểm soát chữ tối thiểu qua Purpose Gate (mục đích – trùng lặp – phương án ít chữ hơn), bậc thang zero-copy và quy tắc "một thông tin – một vị trí": bộ copy sinh ra không tự phình to, chuỗi ngoài yêu cầu tách vào mục Gợi ý mở rộng tối đa 3 mục.
 - Rà soát, dọn dẹp copy thừa (Subtract Before Rewriting) và sửa chuỗi giao diện có sẵn trên bảng copy, tệp JSON i18n và component JSX/TSX/HTML theo thứ tự ưu tiên từ an toàn mã nguồn đến typography.
 - Tách riêng quy chuẩn ngữ pháp và định dạng từng ngôn ngữ: Sentence Case, dấu ngoặc kép cong, dấu ba chấm đơn, loại bỏ câu bị động và định dạng ngày/số cho tiếng Việt; câu chủ động, dạng rút gọn tự nhiên và định dạng số chuẩn cho tiếng Anh.
 - Kiểm tra microcopy trợ năng (`aria-label`, `alt`, nhãn liên kết có nghĩa), tránh nối chuỗi i18n trong code và cân chỉnh độ dài nhãn khi dịch sang tiếng Việt cho nút/tab hẹp.
-- Bảo toàn cấu trúc key i18n, cú pháp biến động (`{var}`, `{{var}}`, `%s`, ICU, thẻ rich-text), props và dấu nháy cú pháp khi chỉnh sửa trực tiếp; không tự ý xóa key i18n hoặc thẻ component ngoài ranh giới an toàn.
+- Bảo toàn cấu trúc key i18n, cú pháp biến động (`{var}`, `{{var}}`, `%s`, ICU, thẻ rich-text), props và dấu nháy cú pháp khi chỉnh sửa trực tiếp; không tự ý xóa key i18n hoặc thẻ component ngoài ranh giới an toàn; script `validate_i18n.py` xác minh key/placeholder sau mỗi lần sửa JSON i18n.
+- Đầu ra mặc định ngắn: lý do một câu cho mỗi mục không tự hiểu, sửa cùng loại gộp một dòng, không in checklist tự kiểm; bản phân tích đầy đủ xuất khi được yêu cầu.
 - Cung cấp bộ tiêu chí và mẫu đầu vào kiểm thử trong `evals/` để đánh giá lại chất lượng skill sau khi cập nhật.
-- Đối chiếu thuật ngữ qua file `ui-glossary.json` tùy chọn ở thư mục gốc project, giữ ánh xạ thuật ngữ nhất quán xuyên suốt các phiên làm việc (từ v1.2.0).
+- Đối chiếu thuật ngữ qua file `ui-glossary.json` tùy chọn ở thư mục gốc project, giữ ánh xạ thuật ngữ nhất quán xuyên suốt các phiên làm việc.
 
 ## Chế độ làm việc
 
@@ -127,9 +129,12 @@ Kiểm tra và sửa lỗi UX copy trong src/locales/vi.json, giữ nguyên toà
 ux-copy/
 ├── skills/
 │   └── ux-copy/                         # Payload runtime cài đặt qua npx skills add
-│       ├── SKILL.md                     # Hướng dẫn điều phối chính và quy trình 2 chế độ
+│       ├── SKILL.md                     # Điều phối 2 chế độ, Purpose Gate và định dạng đầu ra
+│       ├── scripts/
+│       │   └── validate_i18n.py         # Xác minh key/placeholder sau khi sửa JSON i18n
 │       └── references/
-│           ├── component-patterns.md    # Chi tiết 12 mục mẫu UI, cleanup, a11y và Do's & Don'ts
+│           ├── component-patterns.md    # Công thức mẫu UI (13 mục), cleanup, a11y và Do's & Don'ts
+│           ├── copy-discipline.md       # Kỷ luật viết: Purpose Gate, chống trùng lặp, zero-copy, ngân sách độ dài
 │           └── locale-and-code-rules.md # Quy chuẩn tiếng Việt, tiếng Anh và an toàn mã nguồn/i18n
 ├── README.md                            # Tài liệu giới thiệu và hướng dẫn cài đặt
 ├── CHANGELOG.md                         # Nhật ký thay đổi theo chuẩn Keep a Changelog
