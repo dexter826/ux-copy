@@ -83,7 +83,7 @@ npx skills add dexter826/ux-copy -g -y
 
 ### Cài thủ công bằng Git
 
-Sao chép thư mục `skills/ux-copy` vào thư mục skills của agent để chỉ cài phần runtime (`SKILL.md` và `references/`), không kéo theo `README.md`, `assets/` hay `evals/`.
+Sao chép thư mục `skills/ux-copy` vào thư mục skills của agent để chỉ cài phần runtime (`SKILL.md`, `references/` và `scripts/`), không kéo theo `README.md`, `assets/` hay `evals/`.
 
 Global trên Unix/macOS (`~/.agents/skills`):
 
@@ -133,7 +133,7 @@ ux-copy/
 │       ├── scripts/
 │       │   └── validate_i18n.py         # Xác minh key/placeholder sau khi sửa JSON i18n
 │       └── references/
-│           ├── component-patterns.md    # Công thức mẫu UI (13 mục), cleanup, a11y và Do's & Don'ts
+│           ├── component-patterns.md    # Công thức 10 nhóm thành phần UI (gồm 404/offline), quy tắc a11y, dọn dẹp copy và bảng Do's & Don'ts
 │           ├── copy-discipline.md       # Kỷ luật viết: Purpose Gate, chống trùng lặp, zero-copy, ngân sách độ dài
 │           └── locale-and-code-rules.md # Quy chuẩn tiếng Việt, tiếng Anh và an toàn mã nguồn/i18n
 ├── README.md                            # Tài liệu giới thiệu và hướng dẫn cài đặt
