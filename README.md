@@ -16,7 +16,7 @@
 
 `ux-copy` là Agent Skill viết mới, rà soát và tái cấu trúc nội dung giao diện (UX writing và microcopy) bằng tiếng Việt và tiếng Anh trên văn bản thuần, Markdown, JSON i18n và mã nguồn UI (JSX/TSX/HTML).
 
-https://github.com/user-attachments/assets/c1a917e3-4d5f-4976-b0be-fdb43f229162
+https://github.com/user-attachments/assets/ca31bb62-8a96-4e5d-a58b-4af58519d887
 
 ## Tính năng chính
 
