@@ -163,8 +163,6 @@ Mã lỗi nội bộ chỉ xuất hiện dạng phụ trợ ở cuối câu `(M�
   - Nhãn nút phản ánh trạng thái **sau khi bấm**: video đang phát hiện `Tạm dừng`, không `Pause` kiểu mô tả hiện trạng (NN/g).
 - **Lệnh mở hộp thoại cần nhập thêm** kết thúc bằng `…` (`Xuất báo cáo…`) (NN/g).
 
-Hmm — I typed "NG/g? no NN/g" — must fix. Let me write clean: kết thúc bằng `…` (NN/g).
-
 - **Một thông báo một nguyên nhân:** nhiều nguyên nhân có thể xảy ra thì tách thành nhiều thông báo, mỗi cái một điều kiện (Microsoft).
 
 ---
