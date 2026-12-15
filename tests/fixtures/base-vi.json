@@ -1,0 +1,11 @@
+{
+  "greeting": "Xin chào {{name}}, bạn có {count} tin nhắn mới",
+  "legacy": "Chào mừng %s",
+  "template": "Chào ${user}, mở ${count} mục",
+  "items": "{count, plural, other {# mục}}",
+  "invite": "{gender, select, male {Anh ấy} female {Cô ấy} other {Họ}} đã mời bạn",
+  "price": "Tổng: {amount, number}",
+  "nested": {
+    "title": "Xóa “{name}”?"
+  }
+}

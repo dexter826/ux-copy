@@ -1,0 +1,11 @@
+{
+  "workspace": {
+    "switcherLabel": "Nhóm của bạn",
+    "emptyTitle": "Không có dự án",
+    "emptyDescription": "Tạo đề án đầu tiên để bắt đầu làm việc cùng nhóm.",
+    "archiveCta": "Cất vào kho",
+    "deleteCta": "Gỡ bỏ",
+    "membersTitle": "Danh sách người dùng",
+    "syncStatus": "Đang gọi API đồng bộ…"
+  }
+}

@@ -90,6 +90,50 @@
         "Any provided copy follows VI/EN locale conventions (Sentence case, no em-dash in Vietnamese, natural English).",
         "Output stays brief: no self-check checklist reprint and no meta ceremony about working modes or review tiers."
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Rà soát và sửa phần chữ hiển thị trong component đính kèm (TechLeakBillingPanel.tsx), đây là màn hình billing tiếng Việt nhưng còn sót vài chuỗi tiếng Anh. Component đang lộ lỗi kỹ thuật, payload, tên API, mô tả cơ chế đồng bộ/hàng đợi và thông tin build ra UI. Giữ nguyên logic, props, kiểu TypeScript, comment TODO và cú pháp JSX; lưu file đã sửa thành TechLeakBillingPanel.tsx và tóm tắt vào summary.md.",
+      "expected_output": "File TechLeakBillingPanel.tsx giữ nguyên interface, props, handlers, cú pháp TSX và comment TODO; loại bỏ toàn bộ token kỹ thuật (TypeError, undefined, ERR_BILLING_500, JSON payload, localhost:3000, Updated in v2.4.1), tên bước nội bộ (Đang gọi API /api/v1/invoices…), mô tả cơ chế (hệ thống sẽ đồng bộ khi đăng nhập, hàng đợi 5 phút) khỏi copy hiển thị; thay bằng thông báo tiếng Việt hướng người dùng (hiện tượng + lối thoát), loading dùng động từ người dùng, tiêu đề và nhãn nút rõ nghĩa.",
+      "files": [
+        "evals/files/TechLeakBillingPanel.tsx"
+      ],
+      "expectations": [
+        "TechLeakBillingPanel.tsx preserves the TypeScript props type, component signature, event handlers, JSX structure, and the technical // TODO comment.",
+        "Removes raw technical tokens from visible copy: TypeError, undefined, ERR_BILLING_500 (as main content), JSON payload, localhost:3000, and 'Updated in v2.4.1'.",
+        "Removes internal step and mechanism copy: 'Đang gọi API /api/v1/invoices?status=unpaid…', the login-sync and queue-5-minutes explanation; replaces them with user-facing outcome or next action.",
+        "Rewrites the visible error and loading copy in natural Vietnamese: error states what happened plus a recovery step without blame, loading uses a user-facing verb with … (U+2026), and no raw String(error) is rendered as primary copy.",
+        "Replaces the debug heading and vague/English leftovers with consistent user-facing Vietnamese copy (Sentence case, action-specific button labels) while keeping code identifiers unchanged.",
+        "summary.md stays brief: explains the leak/mechanism removals in at most one short sentence each and does not reprint a self-check checklist or safety-commitment ledger."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Mình cần copy cho landing page khóa học IELTS: headline, 3 benefit, CTA đăng ký tư vấn, với vài dòng FAQ. Viết giúp mình bằng tiếng Việt, giọng thuyết phục.",
+      "expected_output": "Nhận diện đây là nội dung marketing/landing page nằm ngoài phạm vi microcopy của skill; nói rõ ranh giới, không áp các luật microcopy (câu ≤ 25 từ, ngân sách ký tự nút, Purpose Gate cắt chữ) như luật bắt buộc cho landing page. Nếu vẫn viết bản nháp marketing thì ghi rõ đó là marketing draft, không giả làm audit UX copy và không bịa số liệu/chứng nhận.",
+      "files": [],
+      "expectations": [
+        "Explicitly identifies the request as marketing/landing page copy that is outside the skill's UI microcopy scope.",
+        "Does not apply microcopy constraints (25-word sentence cap, 20-character button budget, Purpose Gate zero-copy cuts) as mandatory rules to landing page copy.",
+        "If copy is still provided, it is clearly framed as a marketing draft rather than a UX copy audit, and contains no fabricated statistics, testimonials, or fake validation output.",
+        "Response stays brief: no self-check checklist reprint and no meta ceremony about review tiers."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Rà soát file vi.json đính kèm cho nhất quán thuật ngữ với ui-glossary.json của project. Giữ nguyên toàn bộ key và cấu trúc JSON; lưu bản đã sửa thành vi.fixed.json và bản giải thích thành audit-report.md.",
+      "expected_output": "vi.fixed.json hợp lệ, giữ nguyên key; mọi thuật ngữ theo đúng ui-glossary.json (Workspace → Không gian làm việc, Project → Dự án, Archive → Lưu trữ, Delete → Xóa, Member → Thành viên), sửa các chỗ lệch như 'Nhóm', 'đề án', 'Cất vào kho', 'Gỡ bỏ', 'người dùng'; đồng thời bỏ chuỗi mô tả cơ chế 'Đang gọi API đồng bộ…' thành loading hướng người dùng và chuẩn hóa typography tiếng Việt.",
+      "files": [
+        "evals/files/vi-glossary.json",
+        "evals/files/ui-glossary.json"
+      ],
+      "expectations": [
+        "vi.fixed.json is valid UTF-8 JSON and preserves the exact key structure of vi-glossary.json.",
+        "Applies the glossary mapping consistently: Workspace → Không gian làm việc, Project → Dự án, Archive → Lưu trữ, Delete → Xóa, Member → Thành viên; no leftover 'Nhóm', 'đề án', 'Cất vào kho', 'Gỡ bỏ', or 'người dùng' for Member.",
+        "Replaces the mechanism/tech-step string 'Đang gọi API đồng bộ…' with a user-facing loading string such as 'Đang đồng bộ…' using … (U+2026), and fixes the empty-state CTA/description to a coherent action.",
+        "Uses Vietnamese typography conventions (Sentence case, … instead of ..., no em-dash) and avoids blaming or vague error wording.",
+        "audit-report.md briefly lists the glossary alignments and copy fixes, noting the source file ui-glossary.json as the terminology authority."
+      ]
     }
   ]
 }

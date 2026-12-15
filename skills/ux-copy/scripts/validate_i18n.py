@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
-"""Validate that an edited i18n JSON file preserves key structure and placeholders.
+"""Validate an i18n JSON file, or compare an edited file against its original.
 
 Usage:
+    python validate_i18n.py <edited.json> [--locale vi|en]
     python validate_i18n.py <original.json> <edited.json> [--locale vi|en]
 
 Checks:
-    1. Both files parse as strict UTF-8 JSON.
-    2. Key structure is identical: no added, removed, or re-typed leaves.
+    1. The file(s) parse as strict UTF-8 JSON with no duplicate keys.
+    2. In two-file mode, key structure is identical: no added, removed, or
+       re-typed leaves.
     3. Interpolation placeholders are preserved per string:
-       {{var}} (i18next), {var} (ICU/simple), %s/%d (printf),
-       ICU {key, plural, ...} blocks including their branch tags.
-    4. With --locale vi: ICU plural blocks in a Vietnamese file should carry
-       only the `other` branch (Vietnamese nouns do not inflect by number).
+       {{var}} (i18next), {var} (ICU/simple), ${var} (template literal),
+       %s/%d/%i/%f (printf), and ICU message blocks
+       ({key, plural|select|selectordinal|number|date|time, ...}) including
+       their branch tags.
+    4. With --locale vi: ICU plural blocks should carry only the `other`
+       branch (Vietnamese nouns do not inflect by number).
+       With --locale en: ICU plural blocks should carry `one` and `other`.
        Reported as warnings, not failures.
 
-Prints PASS/FAIL summary lines. Exit code 0 = PASS, 1 = FAIL.
+Single-file mode audits the edited file on its own (valid JSON, duplicate keys,
+locale warnings). Two-file mode prints PASS/FAIL lines. Exit code 0 = PASS,
+1 = FAIL.
 """
 
 import argparse
@@ -23,76 +30,127 @@ import re
 import sys
 
 
+ICU_START = re.compile(
+    r"\{\s*([\w.$-]+)\s*,\s*(plural|select|selectordinal|number|date|time)\s*(?=[,}])"
+)
+BRANCH = re.compile(r"(?:^|\s)(\w+)\s*\{")
+TEMPLATE_VAR = re.compile(r"\$\{\s*([\w.$-]+)\s*\}")
+I18NEXT_VAR = re.compile(r"\{\{\s*([\w.$-]+)\s*\}\}")
+SIMPLE_VAR = re.compile(r"\{\s*([\w.$-]+)\s*\}")
+PRINTF_VAR = re.compile(r"%(?:\d+\$)?[sdif]")
+
+
+class DuplicateKeyError(ValueError):
+    """Raised when a JSON object declares the same key twice."""
+
+
+def _reject_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise DuplicateKeyError(f"duplicate key: {key}")
+        result[key] = value
+    return result
+
+
+def load_json(path):
+    """Load a JSON file, rejecting duplicate object keys."""
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle, object_pairs_hook=_reject_duplicate_keys)
+
+
 def flatten(obj, prefix=""):
     """Return {dotted.path: value} for every leaf, recursing dicts and lists."""
     leaves = {}
     if isinstance(obj, dict):
         for key, value in obj.items():
             path = f"{prefix}.{key}" if prefix else str(key)
-            leaves.update(flatten(value, path))
+            for leaf_path, leaf_value in flatten(value, path).items():
+                if leaf_path in leaves:
+                    raise ValueError(f"flattened key collision at {leaf_path}")
+                leaves[leaf_path] = leaf_value
     elif isinstance(obj, list):
         for index, value in enumerate(obj):
-            leaves.update(flatten(value, f"{prefix}[{index}]"))
+            for leaf_path, leaf_value in flatten(value, f"{prefix}[{index}]").items():
+                if leaf_path in leaves:
+                    raise ValueError(f"flattened key collision at {leaf_path}")
+                leaves[leaf_path] = leaf_value
     else:
         leaves[prefix] = obj
     return leaves
 
 
-def find_icu_plural_blocks(text):
-    """Return [(variable, [branch, ...])] for ICU plural blocks via brace walk."""
+def _closing_brace(text, open_index):
+    """Return index of the brace matching text[open_index], or None."""
+    depth = 0
+    for index in range(open_index, len(text)):
+        if text[index] == "{":
+            depth += 1
+        elif text[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return index
+    return None
+
+
+def find_icu_blocks(text):
+    """Return [(variable, type, branches, start, end)] for top-level ICU blocks."""
     blocks = []
-    for match in re.finditer(r"\{\s*([\w.$-]+)\s*,\s*plural\s*,", text):
-        start = match.end() - 1  # position of the opening brace
-        depth = 0
-        end = None
-        for i in range(start, len(text)):
-            if text[i] == "{":
-                depth += 1
-            elif text[i] == "}":
-                depth -= 1
-                if depth == 0:
-                    end = i
-                    break
-        body = text[start + 1 : end] if end is not None else ""
-        branches = sorted(set(re.findall(r"(?:^|\s)(\w+)\s*\{", body)))
-        blocks.append((match.group(1), branches))
+    position = 0
+    while position < len(text):
+        match = ICU_START.search(text, position)
+        if not match:
+            break
+        start = match.start()
+        end = _closing_brace(text, start)
+        if end is None:
+            break
+        body = text[match.end() : end]
+        kind = match.group(2)
+        branches = sorted(set(BRANCH.findall(body))) if kind in ("plural", "select", "selectordinal") else []
+        blocks.append((match.group(1), kind, branches, start, end + 1))
+        position = end + 1
     return blocks
+
+
+def strip_icu_blocks(text, blocks):
+    """Remove every ICU block so inner branch text is not parsed as placeholders."""
+    pieces = []
+    cursor = 0
+    for _, _, _, start, end in blocks:
+        pieces.append(text[cursor:start])
+        cursor = end
+    pieces.append(text[cursor:])
+    return "".join(pieces)
 
 
 def extract_placeholders(text):
     """Return {category: sorted [tokens]} found in a UI string."""
-    result = {
-        "icu_plural": sorted(f"{var}:{'|'.join(branches)}" for var, branches in find_icu_plural_blocks(text)),
-    }
-    def strip_plural(source):
-        # Robust removal of ICU plural blocks regardless of nested braces.
-        out = []
-        i = 0
-        while i < len(source):
-            match = re.compile(r"\{\s*[\w.$-]+\s*,\s*plural\s*,").match(source, i)
-            if match:
-                depth = 0
-                for j in range(match.end() - 1, len(source)):
-                    if source[j] == "{":
-                        depth += 1
-                    elif source[j] == "}":
-                        depth -= 1
-                        if depth == 0:
-                            i = j + 1
-                            break
-                else:
-                    i = len(source)
-            else:
-                out.append(source[i])
-                i += 1
-        return "".join(out)
+    blocks = find_icu_blocks(text)
+    plural = sorted(f"{var}:{'|'.join(branches)}" for var, kind, branches, _, _ in blocks if kind == "plural")
+    select = sorted(
+        f"{var}:{'|'.join(branches)}"
+        for var, kind, branches, _, _ in blocks
+        if kind in ("select", "selectordinal")
+    )
+    formatting = sorted(f"{var}:{kind}" for var, kind, _, _, _ in blocks if kind in ("number", "date", "time"))
 
-    cleaned = strip_plural(text)
-    result["i18next"] = sorted(re.findall(r"\{\{\s*([\w.$-]+)\s*\}\}", cleaned))
-    cleaned2 = re.sub(r"\{\{\s*[\w.$-]+\s*\}\}", "", cleaned)
-    result["icu_or_simple"] = sorted(re.findall(r"(?<!\{)\{\s*([\w.$-]+)\s*\}(?!\})", cleaned2))
-    result["printf"] = sorted(re.findall(r"%(?:\d+\$)?[sdif]", cleaned2))
-    return result
+    cleaned = strip_icu_blocks(text, blocks)
+    template = sorted(set(TEMPLATE_VAR.findall(cleaned)))
+    cleaned = TEMPLATE_VAR.sub("", cleaned)
+    i18next = sorted(set(I18NEXT_VAR.findall(cleaned)))
+    cleaned = I18NEXT_VAR.sub("", cleaned)
+    simple = sorted(set(SIMPLE_VAR.findall(cleaned)))
+    printf = sorted(PRINTF_VAR.findall(cleaned))
+    return {
+        "icu_plural": plural,
+        "icu_select": select,
+        "icu_format": formatting,
+        "template": template,
+        "i18next": i18next,
+        "icu_or_simple": simple,
+        "printf": printf,
+    }
 
 
 def compare_leaves(original, edited):
@@ -109,52 +167,74 @@ def compare_leaves(original, edited):
             continue
         if isinstance(vo, str):
             po, pe = extract_placeholders(vo), extract_placeholders(ve)
-            for category in po:
-                if po[category] != pe.get(category, []):
+            for category in sorted(set(po) | set(pe)):
+                if po.get(category, []) != pe.get(category, []):
                     failures.append(
                         f"placeholders changed at {key} [{category}]: "
-                        f"{po[category]} -> {pe.get(category, [])}"
+                        f"{po.get(category, [])} -> {pe.get(category, [])}"
                     )
     return failures
 
 
-def vi_plural_warnings(edited):
+def plural_warnings(edited, locale):
+    """Return locale-specific ICU plural warnings for flattened leaves."""
     warnings = []
     for key, value in edited.items():
-        if isinstance(value, str):
-            for var, branches in find_icu_plural_blocks(value):
-                if set(branches) != {"other"}:
-                    warnings.append(
-                        f"vi plural at {key} carries branches {branches}; Vietnamese only needs `other`"
-                    )
+        if not isinstance(value, str):
+            continue
+        for var, kind, branches, _, _ in find_icu_blocks(value):
+            if kind != "plural":
+                continue
+            if locale == "vi" and set(branches) != {"other"}:
+                warnings.append(
+                    f"vi plural at {key} ({var}) carries branches {branches}; Vietnamese only needs `other`"
+                )
+            elif locale == "en" and not {"one", "other"}.issubset(set(branches)):
+                warnings.append(
+                    f"en plural at {key} ({var}) carries branches {branches}; English needs `one` and `other`"
+                )
     return warnings
 
 
+def read_tree(label, path):
+    try:
+        data = load_json(path)
+    except OSError as error:
+        print(f"FAIL: cannot read {label} file {path}: {error}")
+        sys.exit(1)
+    except DuplicateKeyError as error:
+        print(f"FAIL: {label} file {path} has {error}")
+        sys.exit(1)
+    except json.JSONDecodeError as error:
+        print(f"FAIL: {label} file {path} is not valid JSON: {error}")
+        sys.exit(1)
+    try:
+        return flatten(data)
+    except ValueError as error:
+        print(f"FAIL: {label} file {path}: {error}")
+        sys.exit(1)
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Validate an edited i18n JSON against the original.")
-    parser.add_argument("original", help="path to the original JSON file")
-    parser.add_argument("edited", help="path to the edited JSON file")
-    parser.add_argument("--locale", choices=["vi", "en"], help="locale for extra rule checks")
+    parser = argparse.ArgumentParser(
+        description="Audit an i18n JSON file, or validate an edited file against the original."
+    )
+    parser.add_argument("original", help="path to the original JSON file (or the only file in single-file mode)")
+    parser.add_argument("edited", nargs="?", help="path to the edited JSON file (omit to audit a single file)")
+    parser.add_argument("--locale", choices=["vi", "en"], help="locale for extra plural checks")
     args = parser.parse_args()
 
+    single_file = args.edited is None
+    edited_path = args.original if single_file else args.edited
+    edited_tree = read_tree("edited", edited_path)
+
     failures = []
-    original_tree, edited_tree = {}, {}
+    if not single_file:
+        original_tree = read_tree("original", args.original)
+        failures.extend(compare_leaves(original_tree, edited_tree))
 
-    for label, path, tree in (("original", args.original, original_tree), ("edited", args.edited, edited_tree)):
-        try:
-            with open(path, encoding="utf-8") as handle:
-                data = json.load(handle)
-        except OSError as error:
-            print(f"FAIL: cannot read {label} file {path}: {error}")
-            sys.exit(1)
-        except json.JSONDecodeError as error:
-            print(f"FAIL: {label} file {path} is not valid JSON: {error}")
-            sys.exit(1)
-        tree.update(flatten(data))
-
-    failures.extend(compare_leaves(original_tree, edited_tree))
-    if args.locale == "vi":
-        for warning in vi_plural_warnings(edited_tree):
+    if args.locale:
+        for warning in plural_warnings(edited_tree, args.locale):
             print(f"WARN: {warning}")
 
     if failures:
@@ -162,8 +242,11 @@ def main():
             print(f"FAIL: {failure}")
         sys.exit(1)
 
-    count = len(original_tree)
-    print(f"PASS: valid JSON | {count}/{count} keys preserved | placeholders intact")
+    count = len(edited_tree)
+    if single_file:
+        print(f"PASS: valid JSON | {count} keys | no duplicate keys")
+    else:
+        print(f"PASS: valid JSON | {count}/{count} keys preserved | placeholders intact")
 
 
 if __name__ == "__main__":

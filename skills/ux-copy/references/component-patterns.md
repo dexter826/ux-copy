@@ -33,12 +33,13 @@ Phân công với hai tài liệu còn lại: quy tắc xuyên màn hình (thêm
   - Nếu không xác định được nguyên nhân cụ thể, đừng bịa lý do — nêu thẳng tác động và hành động khôi phục khả thi.
   - "Liên hệ hỗ trợ" chỉ là phương án **sau** phương án tự phục vụ (thử lại, kiểm tra kết nối, đổi mật khẩu); không bao giờ là hành động duy nhất được đề xuất.
   - Nếu hệ thống cần mã tham chiếu cho bộ phận hỗ trợ (support), đặt gọn mã ở cuối dưới dạng phụ trợ, không thay thế câu giải thích chính.
+  - Không phơi token kỹ thuật thô (`undefined`, `null`, `NaN`, `[object Object]`, `ERR_*`, `TypeError`, stack trace, JSON thô) hay tên bước nội bộ ra thông báo; danh sách đầy đủ ở [copy-discipline.md](./copy-discipline.md) mục 7.1–7.2.
 
 **Ví dụ chuẩn:**
-- `vi`: *Không lưu được thay đổi do mất kết nối mạng. Kiểm tra đường truyền rồi thử lại.*
+- `vi`: *Không lưu được thay đổi do mất kết nối mạng. Kiểm tra kết nối rồi thử lại.*
 - `vi` (không rõ nguyên nhân): *Chưa tải được danh sách hóa đơn lúc này. Thử tải lại trang hoặc liên hệ hỗ trợ nếu lỗi vẫn tiếp diễn (mã lỗi: {error_code}).*
 - `en`: *Couldn't save your changes because you're offline. Check your connection and try again.*
-- `en` (không rõ nguyên nhân): *We couldn't load your invoices right now. Refresh the page or contact support if this keeps happening (code: {error_code}).*
+- `en` (không rõ nguyên nhân): *Couldn't load your invoices right now. Refresh the page or contact support if this keeps happening (code: {error_code}).*
 
 ---
 
@@ -123,6 +124,7 @@ Phân công với hai tài liệu còn lại: quy tắc xuyên màn hình (thêm
 ## 7. Trạng thái chờ & Tiến trình (Loading & Progress States)
 
 - Dùng động từ đang diễn ra kết hợp dấu ba chấm đơn `…`: `Đang tải dữ liệu…`, `Đang đồng bộ…` | `Loading data…`, `Syncing…`.
+- Gọi tên việc người dùng đang chờ bằng kết quả họ thấy (`Đang lưu thay đổi…`), không gọi tên bước kỹ thuật bên trong (`Đang gọi API…`, `Đang chạy migration…`) — xem [copy-discipline.md](./copy-discipline.md) mục 7.2.
 - Với tác vụ kéo dài trên vài giây (nhập tệp, tạo báo cáo), hiển thị bước hiện tại hoặc ước lượng thời gian (`Đang xử lý 12/40 ảnh…` / `Processing 12 of 40 images…`) để giảm cảm giác treo máy.
 
 ---
