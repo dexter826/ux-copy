@@ -1,0 +1,82 @@
+[
+  {
+    "query": "Mình đang làm modal xóa workspace trong app React, viết giúp copy tiếng Việt với tiếng Anh cho tiêu đề, mô tả với 2 nút, nhớ đừng để chữ 'Bạn có chắc không?'",
+    "should_trigger": true
+  },
+  {
+    "query": "Check file src/locales/vi.json này giúp mình, nhiều chuỗi nghe như dịch máy và có chỗ dùng ... thay vì dấu ba chấm, sửa mà giữ nguyên key với {{count}} nhé",
+    "should_trigger": true
+  },
+  {
+    "query": "Empty state của trang invoices đang ghi 'No data', viết lại cho tự nhiên hơn, có nút tạo invoice đầu tiên",
+    "should_trigger": true
+  },
+  {
+    "query": "Bạn rà giúp accessibility copy trong component này: icon button đang aria-label='button', ảnh decorative chưa có alt, link ghi 'Click here'",
+    "should_trigger": true
+  },
+  {
+    "query": "Dọn dẹp mấy dòng chữ thừa trên màn hình billing settings: subtitle lặp heading, helper text lặp label, tooltip trùng tên nút",
+    "should_trigger": true
+  },
+  {
+    "query": "Toast sau khi lưu xong nên viết sao cho gọn? App có cả bản en và vi, mình muốn thống nhất thuật ngữ Workspace với Dự án",
+    "should_trigger": true
+  },
+  {
+    "query": "Có nên thêm helper text dưới field Email nhận hóa đơn không? Label rõ rồi, placeholder là email mẫu, PM bảo thêm cho dễ nhìn",
+    "should_trigger": true
+  },
+  {
+    "query": "Trong file BillingSettingsCard.tsx có đoạn 'Found ' + count + ' unpaid invoice(s)', sửa giúp để không ghép chuỗi và đúng i18n",
+    "should_trigger": true
+  },
+  {
+    "query": "Viết microcopy cho trạng thái đang upload 40 ảnh, bản VI và EN, nhớ dùng dấu … đúng chuẩn",
+    "should_trigger": true
+  },
+  {
+    "query": "Rà soát giúp mình chuỗi lỗi trong app: đang lộ 'TypeError: Cannot read properties of undefined' với mã ERR_BILLING_500 ra UI",
+    "should_trigger": true
+  },
+  {
+    "query": "Viết giúp mình bài blog SEO 1500 từ về cách quản lý chi tiêu cá nhân, giọng gần gũi",
+    "should_trigger": false
+  },
+  {
+    "query": "Draft landing page copy cho khóa học IELTS, có headline, 3 benefit, CTA đăng ký tư vấn",
+    "should_trigger": false
+  },
+  {
+    "query": "Viết email marketing chào mừng user mới sau khi đăng ký, dài khoảng 200 từ, có nút xem hướng dẫn",
+    "should_trigger": false
+  },
+  {
+    "query": "Dịch giúp mình hợp đồng thuê nhà này từ tiếng Việt sang tiếng Anh, giữ nguyên điều khoản",
+    "should_trigger": false
+  },
+  {
+    "query": "Viết tài liệu hướng dẫn sử dụng nội bộ cho tính năng export báo cáo, khoảng 2 trang markdown",
+    "should_trigger": false
+  },
+  {
+    "query": "Sửa giúp lỗi build TypeScript trong component này: Property 'title' does not exist on type 'CardProps'",
+    "should_trigger": false
+  },
+  {
+    "query": "Tối ưu performance React component này, nó re-render nhiều lần khi gõ input",
+    "should_trigger": false
+  },
+  {
+    "query": "Viết help center article hướng dẫn khách hàng cách đổi mật khẩu, có các bước 1 2 3",
+    "should_trigger": false
+  },
+  {
+    "query": "Tạo schema JSON cho API billing, gồm các field invoiceId, amount, status",
+    "should_trigger": false
+  },
+  {
+    "query": "Viết mô tả sản phẩm trên App Store cho app quản lý công việc, khoảng 300 ký tự",
+    "should_trigger": false
+  }
+]

@@ -86,7 +86,7 @@ Các mẫu zero-copy chuẩn:
 - **Giải thích khi:** người dùng phải ra quyết định quan trọng; hành động khó hoặc bất khả đảo ngược; trạng thái bất ngờ (lỗi, mất dữ liệu); khái niệm xuất hiện lần đầu trong sản phẩm.
 - **Im lặng khi:** điều hiển nhiên từ màn hình; thao tác lặp hằng ngày; thông tin người dùng vừa tự nhập xong; chuỗi chỉ để "cho đủ" — lời mọi thứ không cần thiết (Shopify: words aren't always necessary; Atlassian: chỉ nói điều người dùng cần biết tại thời điểm đó, không hơn).
 - **Progressive disclosure tối đa 2 tầng** (NN/g): thiết kế vượt 2 tầng lộ thông tin thường giảm khả dụng. Cái người dùng cần thường xuyên phải lộ sẵn; nút `Hiển thị chi tiết` / `Show details` chỉ dùng khi **thật sự** có chi tiết thêm — không dùng để nhắc lại thông tin đã có (Microsoft).
-- **Không bao giờ giấu hậu quả bất khả đảo ngược** sau một tầng disclosure (Material).
+- **Không giấu hậu quả bất khả đảo ngược** sau một tầng disclosure (Material): người dùng cần thấy hệ quả trước khi quyết định, nên hậu quả phải lộ ngay tại điểm hành động.
 - **Lỗi phải hiếm:** thông báo lỗi xuất hiện thường xuyên là dấu hiệu design kém (Microsoft). Ưu tiên sửa luồng, thêm ràng buộc hoặc giá trị mặc định thay vì viết đẹp một thông báo lỗi sẽ lặp lại mãi.
 
 ---
@@ -149,7 +149,36 @@ Kèm theo: không để lộ jargon lập trình, stack trace hay payload JSON t
 | `Bạn đã nhập sai mật khẩu` | Khách quan, không đổ lỗi: `Mật khẩu không đúng. Kiểm tra rồi thử lại.` |
 | `Đã xảy ra lỗi không xác định` | Nêu tác động + lối thoát khả thi, không bịa nguyên nhân |
 
-Mã lỗi nội bộ chỉ xuất hiện dạng phụ trợ ở cuối câu `(Mã lỗi: {error_code})` hoặc sau nút `Hiển thị chi tiết`, luôn kèm câu giải thích bằng ngôn ngữ người — không bao giờ thay thế câu giải thích chính.
+Mã lỗi nội bộ chỉ xuất hiện dạng phụ trợ ở cuối câu `(Mã lỗi: {error_code})` hoặc sau nút `Hiển thị chi tiết`, luôn kèm câu giải thích bằng ngôn ngữ người — không thay thế câu giải thích chính.
+
+### 7.1. Token kỹ thuật & artifact dev cần chặn
+
+Quét từng chuỗi trước khi trả kết quả; gặp các mẫu dưới đây thì thay bằng ngôn ngữ người dùng hoặc chuyển vào phần phụ trợ:
+
+| Nhóm | Mẫu cần chặn | Cách xử lý |
+| :--- | :--- | :--- |
+| Giá trị rỗng/lỗi lập trình | `undefined`, `null`, `NaN`, `[object Object]`, `TypeError`, `ReferenceError`, `ERR_*`, stack trace | Thay bằng hiện tượng + lối thoát; không bao giờ render giá trị thô |
+| Dữ liệu thô | payload JSON, object/array stringify, `key=value` nội bộ, URL API, endpoint | Chỉ giữ khi người dùng cần sao chép để hỗ trợ; đặt dạng phụ trợ |
+| Ghi chú dev/QA | `TODO`, `FIXME`, console log, nhãn debug, ghi chú ticket, mã feature flag, tên môi trường (`staging`, `prod`), codename nội bộ, build hash | Xóa khỏi chuỗi hiển thị; nếu là comment kỹ thuật trong code thì giữ nguyên và ghi vào đề xuất |
+| Phiên bản nội bộ | `v2.4`, `build 1234`, `Updated in…`, changelog ngắn | Xóa khỏi UI; lịch sử thay đổi thuộc trang release note |
+| Hạ tầng | `localhost`, `127.0.0.1`, tên server, tên service, tên bảng DB, tên queue/worker | Không đưa lên UI; mô tả kết quả người dùng thấy |
+
+### 7.2. Phép thử cơ chế: kết quả, không phải cơ chế
+
+Người dùng chỉ hành động được dựa trên thứ họ thấy và làm được. Câu mô tả hệ thống vận hành bên trong không giúp họ quyết định, lại dễ lỗi thời khi kiến trúc đổi. Trước khi giữ một câu, hỏi: *"Câu này nói người dùng thấy gì hoặc làm được gì?"* Nếu câu trả lời chỉ là "hệ thống làm gì bên trong" thì cắt hoặc viết lại thành kết quả.
+
+- **Bỏ mô tả cơ chế:** *"Hệ thống sẽ đồng bộ lại khi bạn đăng nhập"*, *"Tệp được xử lý qua hàng đợi trong 5 phút"*, *"Dữ liệu được lưu trong bảng tạm"*, *"Đang gọi API…"*, *"Đang chạy migration…"*.
+- **Viết thành kết quả/hành động:** *"Đăng nhập lại để đồng bộ thay đổi."*, *"Quay lại sau vài phút để tải tệp."*, *"Đang lưu thay đổi…"*.
+- **Ngoại lệ:** giải thích ngắn nguyên nhân người dùng quan sát được (*"do mất kết nối mạng"*) hoặc chính sách họ cần biết để quyết định (*"Tệp tự xóa sau 30 ngày"*) — vẫn viết dưới dạng hệ quả với người dùng, không phải kiến trúc.
+- **Loading:** dùng động từ người dùng (`Đang lưu…`, `Đang xuất báo cáo…`), không dùng tên bước kỹ thuật.
+
+### 7.3. Ranh giới thuật ngữ: thuật ngữ miền hay tên implementation
+
+Không phải mọi từ kỹ thuật đều là leak. Phép thử: *"Người dùng có cần biết từ này để hoàn thành việc hoặc hiểu trạng thái không?"*
+
+- **Giữ thuật ngữ miền người dùng cần:** với sản phẩm dev-tool, `API`, `webhook`, `SSO`, `2FA`, `CSV`, `token`, `workspace` là từ người dùng phải đọc để làm việc. Giữ nguyên và định nghĩa ngắn ở lần xuất hiện đầu nếu là khái niệm mới.
+- **Bỏ tên implementation:** tên service, lớp, bảng, hàng đợi, worker, cache, shard, migration, endpoint nội bộ — người dùng không hành động được dựa trên chúng.
+- **Không dịch nửa vời:** nếu thuật ngữ miền đã quen, giữ nhất quán một dạng (không lúc `API key`, lúc `khóa API`, lúc `mã truy cập`); nếu bản địa hóa, dịch nhất quán toàn sản phẩm và ghi vào `ui-glossary.json`.
 
 ---
 
@@ -206,7 +235,7 @@ Một hành vi một động từ, thống nhất toàn sản phẩm. Cặp chu�
 | `Move to trash` | Delete | Khi còn có thể khôi phục |
 | `Add` / `Create` | — | Add = gắn đối tượng có sẵn; Create = tạo mới từ đầu |
 
-Tiếng Việt: đối chiếu `ui-glossary.json` của project trước; khi chưa có glossary, dùng cặp mặc định `Đăng nhập` / `Đăng ký` / `Quay lại` / `Bắt đầu` / `Chạy` / `Lưu` / `Chuyển vào thùng rác`, và tuyệt đối không trộn đồng nghĩa cho cùng một hành vi (`Xóa` không đổi thành `Gỡ bỏ` giữa các màn hình).
+Tiếng Việt: đối chiếu `ui-glossary.json` của project trước; khi chưa có glossary, dùng cặp mặc định `Đăng nhập` / `Đăng ký` / `Quay lại` / `Bắt đầu` / `Chạy` / `Lưu` / `Chuyển vào thùng rác`, và không trộn đồng nghĩa cho cùng một hành vi (`Xóa` không đổi thành `Gỡ bỏ` giữa các màn hình) vì người dùng sẽ tưởng đó là hai hành động khác nhau.
 
 ---
 

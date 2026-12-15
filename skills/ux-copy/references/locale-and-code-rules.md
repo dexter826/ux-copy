@@ -8,9 +8,9 @@ Tài liệu quy định chi tiết cách xử lý ngữ pháp, dấu câu, đị
 
 Mục tiêu là viết tiếng Việt tự nhiên, gãy gọn như người bản xứ thiết kế sản phẩm — tránh văn phong "tiếng Việt dịch máy từ tiếng Anh".
 
-1. **Ưu tiên thể chủ động:** Đưa chủ thể thực hiện hành động lên trước.
+1. **Ưu tiên thể chủ động:** Đưa chủ thể thực hiện hành động lên trước. Khi chủ thể là hệ thống, chỉ nêu kết quả người dùng thấy; tránh biến câu thành mô tả cơ chế nội bộ (xem [copy-discipline.md](./copy-discipline.md) mục 7.2).
    - Tránh: *Bản nháp được tự động lưu bởi hệ thống mỗi phút.*
-   - Chuẩn: *Hệ thống tự động lưu bản nháp mỗi phút.* (hoặc gọn hơn: *Tự động lưu bản nháp mỗi phút.*)
+   - Chuẩn: *Tự động lưu bản nháp mỗi phút.* (hoặc nêu kết quả: *Bản nháp đã được lưu.*)
 2. **Khử danh hóa thừa và động từ phụ rỗng nghĩa:** Cắt các cụm *thực hiện việc…*, *tiến hành…*, *đưa ra…*.
    - Tránh: *Thực hiện cấu hình máy chủ*, *Tiến hành đồng bộ dữ liệu*, *Đưa ra lựa chọn*.
    - Chuẩn: *Cấu hình máy chủ*, *Đồng bộ dữ liệu*, *Chọn phương án*.
@@ -70,7 +70,7 @@ Khi làm việc trên cả bản `en` và `vi` (ví dụ `en.json` và `vi.json`
 
 - Ví dụ lỗi hay gặp: Cùng từ `Workspace` nhưng màn hình A dịch *Không gian làm việc*, màn hình B dịch *Nhóm*, màn hình C để nguyên *Workspace*.
 - **Cách xử lý khi audit:** Lập nhanh danh sách thuật ngữ cốt lõi của sản phẩm (ví dụ `Project` ↔ `Dự án`, `Workspace` ↔ `Không gian làm việc`, `Archive` ↔ `Lưu trữ`, `Delete` ↔ `Xóa`). Nếu thấy file đang dùng lẫn lộn, chọn phương án thống nhất đa số hoặc hợp ngữ cảnh nhất, đồng thời liệt kê rõ cho người dùng xác nhận ở phần tóm tắt.
-- **Đối chiếu `ui-glossary.json` của project (nếu có):** Trước khi viết hoặc rà soát, tìm file `ui-glossary.json` ở thư mục gốc project, cấu trúc dạng `{"Workspace": "Không gian làm việc", "Delete": "Xóa"}` (key `en` → value `vi`).
+- **Đối chiếu `ui-glossary.json` của project (nếu có):** Trước khi viết hoặc rà soát, tìm file `ui-glossary.json` ở thư mục gốc project, cấu trúc dạng `{"Workspace": "Không gian làm việc", "Delete": "Xóa"}` (key `en` → value `vi`, phẳng một cấp, không có key metadata). File mẫu: [assets/ui-glossary.example.json](../assets/ui-glossary.example.json).
   - Nếu file tồn tại: mọi bản viết/đề xuất phải theo ánh xạ đó; chỗ mâu thuẫn với file thì giữ quy ước của file và đánh dấu vào tóm tắt để team chốt lại.
   - Nếu chưa có file mà audit phát hiện thiếu nhất quán: kèm theo đề xuất tạo `ui-glossary.json` chứa danh sách thuật ngữ đã chốt trong phần Đề xuất dọn dẹp, để các lần chạy sau thống nhất không cần chấm lại từ đầu.
 
@@ -78,14 +78,14 @@ Khi làm việc trên cả bản `en` và `vi` (ví dụ `en.json` và `vi.json`
 
 ## 5. An toàn khi chỉnh sửa mã nguồn & Tệp i18n
 
-Khi chạy ở chế độ Audit/Refactor trên các định dạng có cấu trúc (`.json`, `.jsx`, `.tsx`, `.html`, `.md`), tuân thủ tuyệt đối các ranh giới sau:
+Khi chạy ở chế độ Audit/Refactor trên các định dạng có cấu trúc (`.json`, `.jsx`, `.tsx`, `.html`, `.md`), tuân thủ các ranh giới sau — sửa sai một ký tự cú pháp có thể làm vỡ build hoặc gãy chuỗi i18n:
 
 ### 5.1. Bảo toàn cú pháp ngôn ngữ lập trình
 
-- **Không bao giờ** thay dấu ngoặc kép/đơn/backtick dùng làm dấu phân cách chuỗi của JS/TS/JSON/HTML thành `“` `”`.
+- **Không thay** dấu ngoặc kép/đơn/backtick dùng làm dấu phân cách chuỗi của JS/TS/JSON/HTML thành `“` `”`: trình biên dịch sẽ báo lỗi cú pháp ngay.
   - Sai: `<Button label=“Lưu thay đổi” />` hoặc `{“title”: “Chưa có dự án”}` → vỡ cú pháp!
   - Đúng: `<Button label="Lưu thay đổi" />` hoặc `{"title": "Xóa dự án “{name}”?"}`.
-- **Không bao giờ** thay dấu ba chấm trong spread syntax (`{...props}`), rest parameter (`...args`) hay TypeScript tuple thành ký tự `…`.
+- **Không thay** dấu ba chấm trong spread syntax (`{...props}`), rest parameter (`...args`) hay TypeScript tuple thành ký tự `…`: `…` là một ký tự đơn, không phải toán tử spread, code sẽ không build.
 - **Lưu ý escape & linter dự án:** Trong JSON dùng ngoặc kép thẳng bọc ngoài, ngoặc kép cong `“` `”` đặt *bên trong* chuỗi JSON hoàn toàn hợp lệ UTF-8 (`"confirmTitle": "Xóa dự án “{name}”?"`). Tuy nhiên, nếu dự án có quy tắc ESLint/Biome cấm non-ASCII punctuation hoặc dùng sẵn dấu nháy escape `\"`, ưu tiên giữ tương thích với quy ước của codebase và ghi chú lại.
 
 ### 5.2. Bảo toàn cú pháp biến động, Rich-text & Cấm ghép chuỗi i18n
@@ -109,7 +109,7 @@ Phân định rạch ròi phần được phép tự xóa khi rà soát với ph
 - **Được tự xóa trực tiếp trong bản copy/code:**
   - Hư từ, câu mào đầu rỗng và chỉ dẫn thừa trong chuỗi văn bản/Markdown.
   - Thuộc tính văn bản dư thuần giao diện không ảnh hưởng logic hoặc props (ví dụ gỡ `title="..."` chỉ lặp lại đúng nhãn chữ của `<button>`).
-  - Ghi chú dev, số phiên bản nội bộ (`Updated in v2.4`) hay lời bình hội thoại vô tình bị render trực tiếp lên giao diện người dùng.
+  - Ghi chú dev, số phiên bản nội bộ (`Updated in v2.4`) hay lời bình hội thoại vô tình bị render trực tiếp lên giao diện người dùng. Checklist token kỹ thuật đầy đủ ở [copy-discipline.md](./copy-discipline.md) mục 7.1.
 - **Chỉ liệt kê vào mục Đề xuất dọn dẹp (không tự ý xóa mặc định):**
   - **Key JSON i18n** nghi trùng nghĩa hoặc không còn dùng (`unused keys`) — tránh làm gãy dynamic lookup kiểu `t('status.' + code)` hoặc lệch với `en.json` / `vi.json`.
   - **Props / TypeScript interface / comment `TODO:` kỹ thuật** phục vụ logic, telemetry hoặc hợp đồng giữa các component.

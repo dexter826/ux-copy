@@ -1,0 +1,11 @@
+{
+  "greeting": "Hello {{name}}, you have {count} new messages",
+  "legacy": "Welcome %s",
+  "template": "Hi ${user}, open ${count} items",
+  "items": "{count, plural, one {# item} other {# items}}",
+  "invite": "{gender, select, male {He} female {She} other {They}} invited you",
+  "price": "Total: {amount, number}",
+  "nested": {
+    "title": "Delete “{name}”?"
+  }
+}

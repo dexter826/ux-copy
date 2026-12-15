@@ -4,6 +4,26 @@ Tất cả thay đổi đáng chú ý của dự án được ghi lại trong t�
 
 Định dạng tuân theo [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy ước phiên bản [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-15
+
+### Thêm mới
+
+- Bộ quy tắc chống leak nội dung kỹ thuật trong [copy-discipline.md](./skills/ux-copy/references/copy-discipline.md) mục 7.1–7.3: checklist token/artifact dev (`undefined`, `null`, `NaN`, `[object Object]`, `ERR_*`, `TypeError`, stack trace, JSON thô, `localhost`, feature flag, ticket ID, build hash), phép thử cơ chế (chỉ nói kết quả người dùng thấy, không mô tả hàng đợi/API/migration) và ranh giới thuật ngữ miền so với tên implementation.
+- Mục **Ngoài phạm vi** trong [SKILL.md](./skills/ux-copy/SKILL.md) và câu loại trừ trong `description`: không áp luật microcopy cho marketing, landing page, blog/SEO, help center, tài liệu dài hay email sản phẩm.
+- File mẫu [ui-glossary.example.json](./skills/ux-copy/assets/ui-glossary.example.json) và liên kết từ [locale-and-code-rules.md](./skills/ux-copy/references/locale-and-code-rules.md) mục 4.
+- Bộ trigger eval 20 query (10 should / 10 should-not, gồm near-miss marketing, blog, help center, dịch tài liệu, sửa build) trong [evals/trigger-evals.json](./evals/trigger-evals.json).
+- Ba eval mới trong [evals/evals.json](./evals/evals.json): audit tech-leak/mô tả cơ chế trên [TechLeakBillingPanel.tsx](./evals/files/TechLeakBillingPanel.tsx), từ chối áp luật microcopy cho landing page, và đối chiếu thuật ngữ theo [ui-glossary.json](./evals/files/ui-glossary.json).
+- Bộ test hồi quy cho `validate_i18n.py` trong [tests/test_validate_i18n.py](./tests/test_validate_i18n.py) với fixture ICU plural/select, template literal, placeholder và duplicate key.
+
+### Thay đổi
+
+- `validate_i18n.py`: xử lý đúng ICU `select`/`selectordinal`/`number`/`date`/`time` (hết false FAIL khi dịch text trong nhánh `select`), bắt thay đổi `${var}`, thêm chế độ audit một file, phát hiện duplicate key, và `--locale en` cảnh báo plural thiếu nhánh `one`/`other` thay vì bỏ qua.
+- Đồng bộ ví dụ chuẩn: câu offline tiếng Việt thống nhất giữa [SKILL.md](./skills/ux-copy/SKILL.md) và [component-patterns.md](./skills/ux-copy/references/component-patterns.md); ví dụ lỗi tiếng Anh không rõ nguyên nhân bỏ "We" mơ hồ.
+- Cắt phần "Tóm tắt quy chuẩn" lặp ý trong [SKILL.md](./skills/ux-copy/SKILL.md) thành đoạn pointer ngắn; nén bảng tra cứu và định dạng đầu ra, giảm còn ~14,7K ký tự (từ 17,0K) mà vẫn giữ bảng chọn thành phần, Purpose Gate và danh sách tự kiểm.
+- Viết lại các chỉ dẫn "tuyệt đối"/"Không bao giờ" thành quy tắc kèm lý do (vỡ cú pháp, gãy dịch, trùng lặp); giữ nguyên các luật "cấm" thuộc nội dung copy.
+- Thêm hai mục tự kiểm về tech-leak/mô tả cơ chế và phạm vi ngoài microcopy.
+- Nâng version lên 2.1.0 trong SKILL.md và toàn bộ manifest phân phối.
+
 ## [2.0.0] - 2026-11-29
 
 ### Thêm mới
@@ -66,5 +86,7 @@ Tất cả thay đổi đáng chú ý của dự án được ghi lại trong t�
 - Hoàn thiện tài liệu và cấu hình repository: [README.md](./README.md), [LICENSE](./LICENSE) (MIT), `.gitignore` và `.gitattributes`.
 - Đóng gói và phát hành bản `v1.0.0` kèm gói `ux-copy.skill`.
 
+[2.1.0]: https://github.com/dexter826/ux-copy/releases/tag/v2.1.0
 [2.0.0]: https://github.com/dexter826/ux-copy/releases/tag/v2.0.0
+[1.2.0]: https://github.com/dexter826/ux-copy/releases/tag/v1.2.0
 [1.0.0]: https://github.com/dexter826/ux-copy/releases/tag/v1.0.0
